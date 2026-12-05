@@ -66,8 +66,8 @@ export function getEventOutlineMeta(
         cardClass:
           "bg-[#FBE4E1]/32 backdrop-blur-md border-[1.5px] border-[#C9342B]/48 hover:bg-[#FBE4E1]/52 hover:border-[#C9342B]/78 shadow-subtle transition-[background-color,border-color,box-shadow,transform] duration-150 active:scale-[0.994]",
         loadDriverLabel: isFlexibleOrExtra
-          ? `Pemicu overload · ${durText} · fleksibel`
-          : `Pemicu overload · sesi ${durText}`,
+          ? `Pemicu beban berlebih · ${durText} · fleksibel`
+          : `Pemicu beban berlebih · sesi ${durText}`,
         driverTone: "alert",
       };
     }

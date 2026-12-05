@@ -214,14 +214,14 @@ export function buildSemesterMap(
     { m: 3, rentang: "5–11 Okt", delta: -4, catatan: "Perkuliahan dan rapat rutin mulai stabil." },
     { m: 4, rentang: "12–18 Okt", delta: 2, org: "Rapat kerja perdana", catatan: "Tugas mingguan pertama mulai berjalan." },
     { m: 5, rentang: "19–25 Okt", delta: 4, catatan: "Kuis awal dan rapat divisi rutin." },
-    { m: 6, rentang: "26 Okt–1 Nov", delta: 10, org: "Persiapan proposal proker", catatan: "Mulai padat menjelang tengah semester." },
+    { m: 6, rentang: "26 Okt–1 Nov", delta: 10, org: "Persiapan proposal program kerja", catatan: "Mulai padat menjelang tengah semester." },
     { m: 7, rentang: "2–8 Nov", delta: 16, akademik: "Minggu tenang & kuis", org: "Fase puncak pendaftaran event", catatan: "Minggu rawan pertama: batasi komitmen tambahan." },
     { m: 8, rentang: "9–15 Nov", delta: 24, akademik: "Pekan UTS", catatan: "Puncak beban akademik tengah semester." },
     { m: 9, rentang: "16–22 Nov", delta: -2, org: "Evaluasi pasca-UTS", catatan: "Beban sempat turun sebelum proyek besar dimulai." },
     { m: 10, rentang: "23–29 Nov", delta: 4, catatan: "Proyek akhir mata kuliah mulai dikerjakan." },
     { m: 11, rentang: "30 Nov–6 Des", delta: 0, akademik: "Minggu berjalan saat ini", catatan: `Skor minggu berjalan ${currentWeekly.skor} (${currentWeekly.pita}).` },
     { m: 12, rentang: "7–13 Des", delta: 8, org: "Fase puncak Festival Kampus", catatan: "Gladi dan koordinasi teknis organisasi meningkat." },
-    { m: 13, rentang: "14–20 Des", delta: 14, org: "Hari-H & LPJ proker", catatan: "Hati-hati bentrok antara deadline proyek dan acara." },
+    { m: 13, rentang: "14–20 Des", delta: 14, org: "Hari-H & LPJ program kerja", catatan: "Hati-hati bentrok antara deadline proyek dan acara." },
     { m: 14, rentang: "21–27 Des", delta: 18, akademik: "Demo proyek & presentasi", catatan: "Deadline laporan praktikum dan tugas besar menumpuk." },
     { m: 15, rentang: "28 Des–3 Jan", delta: 15, akademik: "Minggu persiapan UAS", catatan: "Sisakan slot belajar mandiri tanpa rapat baru." },
     { m: 16, rentang: "4–10 Jan", delta: 25, akademik: "Pekan UAS", catatan: "Puncak beban akhir semester." },
@@ -275,7 +275,7 @@ export function evaluateWeeklyReview(
 
   if (persentaseRealisasi < 75 && profile.kapasitasJamPerHari > 5) {
     usulanKapasitas = profile.kapasitasJamPerHari - 1;
-    alasanKalibrasi = `Realisasi hanya ${persentaseRealisasi}% (${totalTerlaksana}/${totalRencana} acara). Menurunkan kapasitas K dari ${profile.kapasitasJamPerHari} jam ke ${usulanKapasitas} jam membuat peringatan Overload muncul lebih awal.`;
+    alasanKalibrasi = `Realisasi hanya ${persentaseRealisasi}% (${totalTerlaksana}/${totalRencana} acara). Menurunkan kapasitas K dari ${profile.kapasitasJamPerHari} jam ke ${usulanKapasitas} jam membuat peringatan beban berlebih muncul lebih awal.`;
     ringkasanAI = `Dari ${totalRencana} rencana minggu ini, ${totalRencana - totalTerlaksana} kegiatan tidak sempat terlaksana (${persentaseRealisasi}%). Menurunkan kapasitas ke ${usulanKapasitas} jam/hari akan membantumu tidak terlalu padat pekan depan.`;
   } else if (persentaseRealisasi === 100 && jamTerlaksana >= profile.kapasitasJamPerHari * 3 && profile.kapasitasJamPerHari < 10) {
     usulanKapasitas = profile.kapasitasJamPerHari + 1;

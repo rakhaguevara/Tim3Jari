@@ -1,0 +1,59 @@
+.ld {
+  --ld-blue: #0057ff;
+  --ld-lime: #a6ff1f;
+  --ld-ink: #101012;
+  font-family: var(--font-manrope), var(--font-sans), system-ui, sans-serif;
+  background: #fff;
+  color: var(--ld-ink);
+  overflow-x: clip;
+}
+.ld h1, .ld h2, .ld h3 { letter-spacing: -0.04em; font-weight: 500; }
+
+/* Hero: busur biru dengan semburat limau di bawah */
+.ld-hero {
+  background:
+    radial-gradient(40% 30% at 70% 60%, #b4ff2e 0%, rgba(166, 255, 31, 0.6) 42%, rgba(166, 255, 31, 0) 100%),
+    radial-gradient(78% 70% at 50% 60%, #0050ff 0%, #0a5cff 44%, #3a7dff 60%, #bcd3ff 78%, rgba(255, 255, 255, 0) 94%),
+    linear-gradient(180deg, #eef3ff 0%, #ffffff 100%);
+}
+/* Banner gelap: limau di kiri atas, biru di tengah, hitam di bawah */
+.ld-dark {
+  background:
+    linear-gradient(180deg, rgba(13, 13, 14, 0) 34%, #0d0d0e 80%),
+    radial-gradient(62% 70% at 12% -6%, #8ee63a 0%, rgba(142, 230, 58, 0) 70%),
+    radial-gradient(50% 70% at 82% 24%, #0a5cff 0%, rgba(10, 92, 255, 0) 80%),
+    #0757f5;
+}
+.ld-badge {
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(#fff, #fff) padding-box,
+    linear-gradient(100deg, #0057ff, rgba(0, 87, 255, 0.12) 62%, #a6ff1f) border-box;
+}
+.ld-panel {
+  border: 2px solid transparent;
+  background:
+    linear-gradient(#f4f7fc, #f4f7fc) padding-box,
+    linear-gradient(180deg, #4f8bff 0%, #8ad7a8 22%, rgba(255, 255, 255, 0.4) 60%) border-box;
+}
+.ld-card { background: rgba(255, 255, 255, 0.72); border: 1px solid rgba(255, 255, 255, 0.9); box-shadow: 0 1px 0 rgba(16, 16, 18, 0.03); }
+.ld-line { border: 1.5px solid transparent;
+  background:
+    linear-gradient(#fff, #fff) padding-box,
+    linear-gradient(160deg, #0057ff 0%, rgba(0, 87, 255, 0.15) 55%, rgba(166, 255, 31, 0.5) 100%) border-box;
+}
+.ld-dots {
+  background:
+    radial-gradient(circle, rgba(120, 135, 160, 0.28) 0.9px, transparent 1.4px) 0 0 / 6px 6px,
+    linear-gradient(160deg, #f1f5fb 0%, #fbfcfe 70%, #f3faea 100%);
+}
+.ld-bar { background: linear-gradient(90deg, #0057ff 0 55%, #a6ff1f 88%, rgba(166, 255, 31, 0) 100%); }
+.ld-art {
+  background:
+    radial-gradient(60% 50% at 30% 82%, #a6ff1f 0%, rgba(166, 255, 31, 0) 100%),
+    radial-gradient(70% 60% at 78% 30%, #6aa3ff 0%, rgba(106, 163, 255, 0) 100%),
+    linear-gradient(180deg, #8fb8ff 0%, #2f78ff 100%);
+}
+.ld-fade { -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%); mask-image: linear-gradient(180deg, #000 55%, transparent 100%); }
+.ld-fade-x { -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); }
+.ld a:focus-visible, .ld button:focus-visible { outline: 2px solid var(--ld-blue); outline-offset: 3px; }

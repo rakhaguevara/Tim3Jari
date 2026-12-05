@@ -335,7 +335,7 @@ export function WorkloadPage({
                 })}
               </div>
               <p className="mt-3 text-xs text-[#5B677D] leading-[1.45]">
-                Ambang: di bawah 50 Ringan · 50–74 Padat · 75 ke atas Overload
+                Ambang: di bawah 50 Ringan · 50–74 Padat · 75 ke atas Berlebih
                 (pola arsir)
               </p>
             </GlassCard>
@@ -625,7 +625,7 @@ export function WorkloadPage({
                     value={orgText}
                     onChange={(e) => setOrgText(e.target.value)}
                     disabled={isOffline}
-                    placeholder="Tempel teks poster oprec, chat tawaran panitia, atau deskripsi proker"
+                    placeholder="Tempel teks poster pendaftaran anggota, chat tawaran panitia, atau deskripsi program kerja"
                     className="w-full rounded-[12px] border border-[rgba(19,27,42,0.14)] bg-white p-2.5 text-base sm:text-sm text-[#131B2A] placeholder:text-[#5B677D]"
                   />
                   {orgError && (
@@ -892,7 +892,7 @@ export function WorkloadPage({
               {reviewData.usulanKapasitas !== null && !reviewDismissed && (
                 <div className="rounded-[14px] bg-white/95 border border-[rgba(19,27,42,0.08)] p-3.5 text-[#131B2A] flex flex-col gap-2">
                   <p className="text-xs font-medium">
-                    Usulan kalibrasi kapasitas: ubah batas harian menjadi{" "}
+                    Usulan penyesuaian kapasitas: ubah batas harian menjadi{" "}
                     <span className="tnum font-semibold">
                       {reviewData.usulanKapasitas} jam/hari
                     </span>
@@ -910,7 +910,7 @@ export function WorkloadPage({
                         setReviewDismissed(true);
                       }}
                     >
-                      Terima kalibrasi
+                      Terima penyesuaian
                     </AppButton>
                     <AppButton
                       tone="glass"
@@ -933,7 +933,7 @@ export function WorkloadPage({
               </h2>
               <p className="mt-1 text-xs text-[#5B677D] leading-[1.45]">
                 Hapus centang pada kegiatan yang batal untuk melihat usulan
-                kalibrasi kapasitas
+                penyesuaian kapasitas
               </p>
             </div>
 

@@ -506,7 +506,7 @@ export function AddActivitySheet({
                 onClick={() => setManualCustomTime(!manualCustomTime)}
                 className="text-xs font-medium text-[#2457D6] hover:underline"
               >
-                {manualCustomTime ? "Pilih preset" : "Atur jam manual"}
+                {manualCustomTime ? "Pilih jam siap pakai" : "Atur jam manual"}
               </button>
             </div>
 

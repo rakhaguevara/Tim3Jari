@@ -214,9 +214,9 @@ export function buildGroundedAIExplanation(
 
     let kalimat = "Kegiatan ini masih bisa kamu ambil, tetapi ada satu hal yang perlu disesuaikan. ";
     if (hariBerat && soft) {
-      kalimat += `${formatHariSaja(hariBerat.tanggal)} naik dari ${hariBerat.skorSebelum} ke ${hariBerat.skorSesudah} (Overload) dan ${soft.jedaMenit !== undefined ? `jedanya hanya ${soft.jedaMenit} menit` : "waktu istirahatnya terpotong"}.`;
+      kalimat += `${formatHariSaja(hariBerat.tanggal)} naik dari ${hariBerat.skorSebelum} ke ${hariBerat.skorSesudah} (Berlebih) dan ${soft.jedaMenit !== undefined ? `jedanya hanya ${soft.jedaMenit} menit` : "waktu istirahatnya terpotong"}.`;
     } else if (hariBerat) {
-      kalimat += `${formatHariSaja(hariBerat.tanggal)} melewati ambang padat ke skor ${hariBerat.skorSesudah} (Overload).`;
+      kalimat += `${formatHariSaja(hariBerat.tanggal)} melewati ambang padat ke skor ${hariBerat.skorSesudah} (Berlebih).`;
     } else if (soft) {
       kalimat += `${formatHariSaja(soft.tanggal)} memiliki jeda rapat yang terlalu mepet${soft.jedaMenit !== undefined ? ` (${soft.jedaMenit} menit)` : ""}.`;
     } else {
@@ -242,7 +242,7 @@ export function buildGroundedAIExplanation(
   if (hard) {
     kalimat += `Ada bentrok jam langsung di ${formatHariSaja(hard.tanggal)} dan belum ditemukan slot kosong yang pas.`;
   } else if (sim.sesudah.isRawan) {
-    kalimat += `Tambahan ini membuat minggu berstatus rawan dengan skor mingguan ${sim.sesudah.skor} (${sim.sesudah.jumlahOverload} hari Overload).`;
+    kalimat += `Tambahan ini membuat minggu berstatus rawan dengan skor mingguan ${sim.sesudah.skor} (${sim.sesudah.jumlahOverload} hari melewati batas kapasitas).`;
   } else {
     kalimat += `Skor mingguan melonjak ke ${sim.sesudah.skor} dengan beberapa hari melewati batas kapasitas.`;
   }

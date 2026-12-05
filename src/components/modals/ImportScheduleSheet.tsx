@@ -24,7 +24,7 @@ interface ImportScheduleSheetProps {
 }
 
 const IMPORT_TABS = [
-  { id: "krs", label: "Screenshot KRS" },
+  { id: "krs", label: "Tangkapan layar KRS" },
   { id: "ics", label: "Berkas .ics" },
 ] as const;
 
@@ -55,7 +55,7 @@ export function ImportScheduleSheet({
     }
     if (isOffline) {
       setError(
-        "Pembacaan screenshot KRS memerlukan koneksi internet. Gunakan impor berkas .ics saat luring"
+        "Pembacaan tangkapan layar KRS memerlukan koneksi internet. Gunakan impor berkas .ics saat luring"
       );
       return;
     }
@@ -74,7 +74,7 @@ export function ImportScheduleSheet({
       setRows(data.baris as KrsExtractedRow[]);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Gagal membaca screenshot KRS"
+        err instanceof Error ? err.message : "Gagal membaca tangkapan layar KRS"
       );
     } finally {
       setLoading(false);
@@ -128,7 +128,7 @@ export function ImportScheduleSheet({
     }));
     onConfirmImport(
       imported,
-      mode === "krs" ? "Screenshot KRS" : "Berkas .ics"
+      mode === "krs" ? "Tangkapan layar KRS" : "Berkas .ics"
     );
     resetResults();
     onClose();

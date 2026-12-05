@@ -230,7 +230,7 @@ export function ProfilePage({
                 strokeWidth={1.5}
                 aria-hidden="true"
               />
-              Impor screenshot KRS atau berkas .ics
+              Impor tangkapan layar KRS atau berkas .ics
             </AppButton>
           </GlassCard>
 

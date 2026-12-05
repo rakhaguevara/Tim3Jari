@@ -459,7 +459,7 @@ export function CalendarPage({
                       />
                       <span>
                         {selectedDayScore.pita === "overload"
-                          ? "Tepi merah menandai bentrok atau kegiatan pemicu overload hari ini"
+                          ? "Tepi merah menandai bentrok atau kegiatan pemicu beban berlebih hari ini"
                           : "Tepi kuning menandai kegiatan terpanjang atau fleksibel yang membuat hari ini padat"}
                       </span>
                     </p>

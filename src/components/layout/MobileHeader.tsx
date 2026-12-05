@@ -55,7 +55,7 @@ export function MobileHeader({
               </span>
               <button
                 type="button"
-                aria-label="Tutup banner pasang"
+                aria-label="Tutup ajakan pasang aplikasi"
                 onClick={onDismissInstall}
                 className="w-7 h-7 rounded-full flex items-center justify-center shrink-0 hover:bg-black/5 transition-colors"
               >
@@ -86,7 +86,7 @@ export function MobileHeader({
               </span>
               <button
                 type="button"
-                aria-label="Tutup banner pasang"
+                aria-label="Tutup ajakan pasang aplikasi"
                 onClick={onDismissInstall}
                 className="w-7 h-7 rounded-full flex items-center justify-center shrink-0 hover:bg-black/5 transition-colors"
               >

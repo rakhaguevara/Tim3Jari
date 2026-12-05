@@ -46,7 +46,7 @@ export async function POST(req: Request) {
       jamPerMingguMaks: jamMaks,
       fasePuncak: isPanitia
         ? "2–3 minggu sebelum hari-H acara"
-        : "Menjelang proker utama & evaluasi semester",
+        : "Menjelang program kerja utama & evaluasi semester",
       sumber: "teks_ai",
       tingkatKeyakinan: 0.84,
       rapatRutin: [

@@ -86,7 +86,7 @@ export function getLoadBand(skor: number): LoadBand {
 export function labelPita(pita: LoadBand): string {
   if (pita === "ringan") return "Ringan";
   if (pita === "padat") return "Padat";
-  return "Overload";
+  return "Berlebih";
 }
 
 /**
@@ -356,7 +356,7 @@ export function calculateWeeklyScore(
         tanggal: d.tanggal,
         eventIds: events.filter((e) => e.tanggal === d.tanggal).map((e) => e.id),
         judulTerkait: [formatHariSaja(d.tanggal)],
-        pesan: `${formatHariSaja(d.tanggal)} mencapai skor ${d.skor} (Overload).`,
+        pesan: `${formatHariSaja(d.tanggal)} mencapai skor ${d.skor} (Berlebih).`,
       });
     }
   }
@@ -370,8 +370,8 @@ export function calculateWeeklyScore(
       judulTerkait: ["Minggu ini"],
       pesan:
         jumlahOverload >= 2
-          ? `Minggu berstatus rawan karena ada ${jumlahOverload} hari Overload.`
-          : `Minggu berstatus rawan karena ada ${maxConsec} hari berturut-turut Padat/Overload.`,
+          ? `Minggu berstatus rawan karena ada ${jumlahOverload} hari melewati batas kapasitas.`
+          : `Minggu berstatus rawan karena ada ${maxConsec} hari berturut-turut Padat/Berlebih.`,
     });
   }
 
@@ -622,7 +622,7 @@ export function simulateDraft(
       kode: "HARI_OVERLOAD_BARU",
       teks: `${formatHariSaja(od.tanggal)} naik dari ${od.skorSebelum} (${labelPita(
         od.pitaSebelum
-      )}) ke ${od.skorSesudah} (Overload).`,
+      )}) ke ${od.skorSesudah} (Berlebih).`,
       angka: {
         hari: formatHariSaja(od.tanggal),
         dari: od.skorSebelum,
@@ -634,7 +634,7 @@ export function simulateDraft(
   if (becameRawan) {
     alasan.push({
       kode: "MINGGU_RAWAN",
-      teks: `Minggu berubah menjadi rawan (${afterEval.weekly.jumlahOverload} hari Overload, ${afterEval.weekly.hariBerturutPadat} hari berturut padat).`,
+      teks: `Minggu berubah menjadi rawan (${afterEval.weekly.jumlahOverload} hari melewati batas kapasitas, ${afterEval.weekly.hariBerturutPadat} hari berturut padat).`,
       angka: {
         overload: afterEval.weekly.jumlahOverload,
         berturut: afterEval.weekly.hariBerturutPadat,

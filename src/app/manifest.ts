@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "Penjadwal",
     description:
       "Simulasi jadwal, deteksi bentrok 3 level, dan estimasi beban harian mahasiswa sebelum mengonfirmasi kegiatan baru.",
-    start_url: "/",
+    start_url: "/app",
     display: "standalone",
     background_color: "#F6F7F9",
     theme_color: "#F6F7F9",

@@ -196,7 +196,7 @@ export const DEMO_PERSONAS: DemoPersona[] = [
       },
       {
         id: "nad-2",
-        judul: "Shift Barista Part-time",
+        judul: "Shift Barista Paruh Waktu",
         kategori: "kerja",
         tanggal: "2026-11-30",
         mulaiMenit: 900,
@@ -236,7 +236,7 @@ export const DEMO_PERSONAS: DemoPersona[] = [
       },
       {
         id: "nad-6",
-        judul: "Shift Barista Part-time",
+        judul: "Shift Barista Paruh Waktu",
         kategori: "kerja",
         tanggal: "2026-12-02",
         mulaiMenit: 780,
@@ -256,7 +256,7 @@ export const DEMO_PERSONAS: DemoPersona[] = [
       },
       {
         id: "nad-8",
-        judul: "Shift Barista Part-time",
+        judul: "Shift Barista Paruh Waktu",
         kategori: "kerja",
         tanggal: "2026-12-03",
         mulaiMenit: 840,

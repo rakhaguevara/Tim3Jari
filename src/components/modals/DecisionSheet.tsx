@@ -437,7 +437,7 @@ export function DecisionSheet({
       <div className="rounded-[14px] glass-subtle px-3.5 py-2.5 flex items-center justify-between gap-2">
         <span className="text-xs text-[#445066]">
           {calibrationGiven
-            ? "Masukan kalibrasi dicatat"
+            ? "Masukanmu sudah dicatat"
             : "Apakah estimasi ini terasa pas?"}
         </span>
         {!calibrationGiven && (
