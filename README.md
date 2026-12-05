@@ -30,7 +30,13 @@ Dikembangkan oleh **Tim Salam 3 Jari**.
 * **Peringatan Proaktif `<48 Jam`:** menyorot tugas yang mendekati tenggat namun belum memiliki slot kerja.
 * **Pemecahan Sub-Tugas & Penempatan Otomatis:** memecah tugas besar menjadi sub-tugas dan menempatkannya ke slot kosong di kalender.
 
-### 5. Profil Kapasitas & Dukungan PWA Luring
+### 5. Baca Poster/Guidebook (F16), Penyusunan Jadwal (F10), dan Poin Overwhelmed (F17)
+* **Baca poster atau guidebook:** unggah gambar atau PDF (maks 5 MB) dari tab **Tugas → Baca poster**. AI mengekstrak tanggal penting beserta sumber dan tingkat keyakinan; mesin aturan memvalidasi tanggal (tidak valid, rentang terbalik, tahun tidak disebut). Tidak ada yang tersimpan sebelum kamu memilih dan menetapkan perannya: tenggat, penanda tanggal, atau acara berjam.
+* **Penyusunan jadwal mundur dari tenggat:** langkah ditempatkan dari yang terakhir, mulai satu hari sebelum tenggat, hari berskor terendah didahulukan, blok 45 menit sampai 3 jam, tidak pernah membuat hari overload. Bila tidak muat, tampil kekurangan jam dan saran, bukan penempatan paksa (`src/lib/engine/scheduler.ts`).
+* **Poin overwhelmed:** `P = min(100, S + check-in)` dengan check-in lega 0, lumayan penuh +8, kewalahan +15. Tiga hari kewalahan berturut-turut memunculkan saran mengurangi beban. Skor beban `S` tidak berubah.
+* **Mode demo:** tiga persona tanpa login, dipilih dari tab Profil.
+
+### 6. Profil Kapasitas & Dukungan PWA Luring
 * Atur batas kapasitas harian (`K` jam/hari), jeda minimum antar-acara, waktu transit, dan durasi tidur minimum.
 * Koneksi simulasi **Google Calendar** (*toggle* auto-ekspor) dan kontrol privasi hapus data lokal.
 * Tetap bisa melihat jadwal serta menghitung skor beban secara lokal saat koneksi luring (*offline*).
@@ -90,7 +96,7 @@ src/
 
 ## API Routes Lokal
 
-Seluruh endpoint di `src/app/api/` berjalan langsung tanpa memerlukan kunci API eksternal:
+Endpoint di `src/app/api/` berjalan tanpa kunci API (memakai cadangan lokal atau respons contoh tersimpan). Bila `LLM_API_KEY` diisi (lihat `src/lib/ai/llm.ts`; opsional `LLM_MODEL`, `LLM_BASE_URL`), endpoint memakai LLM nyata, memvalidasi keluarannya dengan skema, dan tetap jatuh ke cadangan bila gagal. Penjelasan kartu keputusan ditolak bila memuat angka yang tidak ada di hasil mesin aturan.
 
 | Endpoint | Fungsi |
 |---|---|
@@ -98,6 +104,7 @@ Seluruh endpoint di `src/app/api/` berjalan langsung tanpa memerlukan kunci API 
 | `POST /api/explain-result` | Menyusun ringkasan penjelasan naratif dari hasil evaluasi mesin aturan |
 | `POST /api/breakdown-task` | Memecah tugas besar menjadi daftar sub-tugas beserta estimasi durasi |
 | `POST /api/estimate-org` | Memperkirakan beban jam mingguan & fase puncak dari teks/poster organisasi |
+| `POST /api/read-poster` | Membaca poster (gambar) atau guidebook (PDF) menjadi daftar tanggal penting berlabel sumber dan keyakinan (F16) |
 | `POST /api/read-krs` | Membaca jadwal mata kuliah dari unggahan gambar/screenshot KRS |
 
 ---
@@ -137,6 +144,9 @@ npm run build
 
 # Jalankan hasil build produksi
 npm run start
+
+# Uji unit mesin aturan (bentrok, skor, penjadwal F10, poster F16, poin F17)
+npm test
 
 # Linting
 npm run lint

@@ -214,9 +214,9 @@ export function buildGroundedAIExplanation(
 
     let kalimat = "Kegiatan ini masih bisa kamu ambil, tetapi ada satu hal yang perlu disesuaikan. ";
     if (hariBerat && soft) {
-      kalimat += `${formatHariSaja(hariBerat.tanggal)} naik dari ${hariBerat.skorSebelum} ke ${hariBerat.skorSesudah} (Berlebih) dan ${soft.jedaMenit !== undefined ? `jedanya hanya ${soft.jedaMenit} menit` : "waktu istirahatnya terpotong"}.`;
+      kalimat += `${formatHariSaja(hariBerat.tanggal)} naik dari ${hariBerat.skorSebelum} ke ${hariBerat.skorSesudah} (Overload) dan ${soft.jedaMenit !== undefined ? `jedanya hanya ${soft.jedaMenit} menit` : "waktu istirahatnya terpotong"}.`;
     } else if (hariBerat) {
-      kalimat += `${formatHariSaja(hariBerat.tanggal)} melewati ambang padat ke skor ${hariBerat.skorSesudah} (Berlebih).`;
+      kalimat += `${formatHariSaja(hariBerat.tanggal)} melewati ambang padat ke skor ${hariBerat.skorSesudah} (Overload).`;
     } else if (soft) {
       kalimat += `${formatHariSaja(soft.tanggal)} memiliki jeda rapat yang terlalu mepet${soft.jedaMenit !== undefined ? ` (${soft.jedaMenit} menit)` : ""}.`;
     } else {

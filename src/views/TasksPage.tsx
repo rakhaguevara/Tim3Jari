@@ -7,12 +7,15 @@ import {
   CheckCircle2,
   Circle,
   Clock,
+  Flag,
   Plus,
+  ScanText,
   Trash2,
 } from "lucide-react";
 import type {
   CapacityProfile,
   EventItem,
+  PlanResult,
   SubTaskItem,
   TaskItem,
 } from "@/lib/engine/types";
@@ -21,7 +24,7 @@ import {
   formatAngka,
   formatTanggalPendek,
 } from "@/lib/engine/rules";
-import { autoPlaceSubTasks } from "@/lib/engine/ics-and-scheduler";
+import { planTaskSteps } from "@/lib/engine/scheduler";
 import { AITag, AppButton, GlassCard } from "@/ui";
 import { ProactiveDeadlineBanner } from "@/components/calendar/ProactiveDeadlineBanner";
 
@@ -40,7 +43,12 @@ interface TasksPageProps {
     action: "ditunda" | "diabaikan"
   ) => void;
   onScheduleTaskSlot: (task: TaskItem) => void;
-  onSimulateSubtaskSlots: (task: TaskItem, placedDrafts: EventItem[]) => void;
+  onSimulateSubtaskSlots: (
+    task: TaskItem,
+    placedDrafts: EventItem[],
+    muatSemua: boolean
+  ) => void;
+  onOpenPoster: () => void;
 }
 
 export function TasksPage({
@@ -56,6 +64,7 @@ export function TasksPage({
   onTaskReminderAction,
   onScheduleTaskSlot,
   onSimulateSubtaskSlots,
+  onOpenPoster,
 }: TasksPageProps) {
   const [showNewForm, setShowNewForm] = useState(false);
   const [newJudul, setNewJudul] = useState("");
@@ -64,11 +73,13 @@ export function TasksPage({
   const [newEstMax, setNewEstMax] = useState(4);
   const [breakingTaskId, setBreakingTaskId] = useState<string | null>(null);
   const [breakError, setBreakError] = useState<string | null>(null);
+  const [planByTask, setPlanByTask] = useState<Record<string, PlanResult>>({});
 
   const pendingCount = tasks.filter((t) => !t.selesai).length;
   const unscheduledCount = tasks.filter(
     (t) => !t.selesai && !t.punyaSlotKerja
   ).length;
+  const tugasPekerjaan = (t: TaskItem) => t.jenis !== "milestone";
 
   const proactiveAlerts = tasks.filter(
     (t) =>
@@ -132,14 +143,18 @@ export function TasksPage({
 
   const handlePlaceSubtasks = (task: TaskItem) => {
     if (!task.subtugas || task.subtugas.length === 0) return;
-    const placed = autoPlaceSubTasks(
+    const hasil = planTaskSteps({
       task,
-      task.subtugas,
-      events.filter((e) => e.status === "aktif"),
+      langkah: task.subtugas,
+      events: events.filter((e) => e.status === "aktif"),
+      otherTasks: tasks.filter((t) => t.id !== task.id),
       profile,
-      weekDates
-    );
-    onSimulateSubtaskSlots(task, placed);
+      mulaiTanggal: todayDate,
+    });
+    setPlanByTask((prev) => ({ ...prev, [task.id]: hasil }));
+    if (hasil.blok.length > 0) {
+      onSimulateSubtaskSlots(task, hasil.blok, hasil.muat);
+    }
   };
 
   return (
@@ -160,14 +175,19 @@ export function TasksPage({
             belum memiliki slot kerja
           </p>
         </div>
-        <AppButton
-          tone="primary"
-          onClick={() => setShowNewForm((v) => !v)}
-          className="shrink-0"
-        >
-          <Plus className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-          Tambah tugas
-        </AppButton>
+        <div className="flex items-center gap-2 shrink-0">
+          <AppButton tone="glass" onClick={onOpenPoster}>
+            <ScanText className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+            Baca poster
+          </AppButton>
+          <AppButton
+            tone="primary"
+            onClick={() => setShowNewForm((v) => !v)}
+          >
+            <Plus className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+            Tambah tugas
+          </AppButton>
+        </div>
       </header>
 
       {proactiveAlerts.length > 0 && (
@@ -199,17 +219,14 @@ export function TasksPage({
               placeholder="Mata kuliah"
               className="h-11 rounded-[12px] border border-[rgba(19,27,42,0.14)] bg-white/90 px-3 text-base sm:text-sm text-[#131B2A]"
             />
-            <select
+            <input
+              type="date"
               value={newDeadline}
-              onChange={(e) => setNewDeadline(e.target.value)}
+              min={todayDate}
+              aria-label="Tenggat"
+              onChange={(e) => e.target.value && setNewDeadline(e.target.value)}
               className="h-11 rounded-[12px] border border-[rgba(19,27,42,0.14)] px-3 text-sm bg-white/90 text-[#131B2A]"
-            >
-              {weekDates.map((d) => (
-                <option key={d} value={d}>
-                  {formatTanggalPendek(d)}
-                </option>
-              ))}
-            </select>
+            />
           </div>
           <div className="flex items-center justify-between text-xs text-[#445066]">
             <span className="tnum">
@@ -250,9 +267,18 @@ export function TasksPage({
       )}
 
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-        {tasks.map((task) => {
+        {[...tasks]
+          .sort((a, b) =>
+            a.deadlineTanggal < b.deadlineTanggal
+              ? -1
+              : a.deadlineTanggal > b.deadlineTanggal
+              ? 1
+              : 0
+          )
+          .map((task) => {
           const daysLeft = diffDays(todayDate, task.deadlineTanggal);
-          const needsSlot = !task.selesai && !task.punyaSlotKerja;
+          const needsSlot =
+            !task.selesai && !task.punyaSlotKerja && tugasPekerjaan(task);
           const isBreaking = breakingTaskId === task.id;
 
           return (
@@ -291,10 +317,18 @@ export function TasksPage({
                       />
                       {task.mataKuliah}
                     </span>
-                    <span className="text-xs tnum text-[#5B677D]">
-                      {formatAngka(task.estimasiJamMin)}–
-                      {formatAngka(task.estimasiJamMaks)} jam
-                    </span>
+                    {task.jenis === "milestone" ? (
+                      <span className="inline-flex items-center gap-1 text-xs text-[#5B677D]">
+                        <Flag className="w-3 h-3" strokeWidth={1.75} aria-hidden="true" />
+                        Penanda tanggal
+                      </span>
+                    ) : (
+                      <span className="text-xs tnum text-[#5B677D]">
+                        {formatAngka(task.estimasiJamMin)}–
+                        {formatAngka(task.estimasiJamMaks)} jam
+                        <span className="ml-1">(perkiraan)</span>
+                      </span>
+                    )}
                   </div>
 
                   <h2
@@ -373,8 +407,33 @@ export function TasksPage({
                     onClick={() => handlePlaceSubtasks(task)}
                   >
                     <CalendarPlus className="w-4 h-4" strokeWidth={1.5} />
-                    Tempatkan ke slot kosong otomatis
+                    Susun jadwal mundur dari tenggat
                   </AppButton>
+
+                  {planByTask[task.id] && !planByTask[task.id].muat && (
+                    <div
+                      role="alert"
+                      className="rounded-[12px] bg-[#FFF0D1] text-[#5C3700] px-3 py-2.5 text-xs flex flex-col gap-1.5"
+                    >
+                      <p className="font-semibold tnum">
+                        Belum muat: kurang{" "}
+                        {formatAngka(
+                          Number((planByTask[task.id].menitKurang / 60).toFixed(1))
+                        )}{" "}
+                        jam sebelum tenggat.
+                      </p>
+                      <ul className="list-disc pl-4 flex flex-col gap-0.5">
+                        {planByTask[task.id].saran.map((sr) => (
+                          <li key={sr}>{sr}</li>
+                        ))}
+                      </ul>
+                      {planByTask[task.id].blok.length > 0 && (
+                        <p className="text-[#5C3700]/80">
+                          Slot yang muat tetap bisa kamu tinjau di kartu keputusan.
+                        </p>
+                      )}
+                    </div>
+                  )}
                 </div>
               )}
 

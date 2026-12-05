@@ -29,6 +29,7 @@ interface AddActivitySheetProps {
   initialTab?: "ai" | "whatsapp" | "manual";
   isOffline: boolean;
   onSimulateDrafts: (drafts: EventItem[]) => void;
+  onOpenPoster: () => void;
 }
 
 const TIME_PRESETS = [
@@ -41,6 +42,7 @@ const TIME_PRESETS = [
 const ADD_TABS = [
   { id: "ai", label: "Kalimat" },
   { id: "whatsapp", label: "Tempel WA" },
+  { id: "poster", label: "Poster" },
   { id: "manual", label: "Atur sendiri" },
 ] as const;
 
@@ -52,8 +54,9 @@ export function AddActivitySheet({
   initialTab,
   isOffline,
   onSimulateDrafts,
+  onOpenPoster,
 }: AddActivitySheetProps) {
-  const [tab, setTab] = useState<"ai" | "whatsapp" | "manual">("ai");
+  const [tab, setTab] = useState<"ai" | "whatsapp" | "poster" | "manual">("ai");
   const [sentence, setSentence] = useState("");
   const [waText, setWaText] = useState("");
   const [loadingAI, setLoadingAI] = useState(false);
@@ -199,7 +202,11 @@ export function AddActivitySheet({
         </div>
       }
       footer={
-        tab !== "manual" ? (
+        tab === "poster" ? (
+          <AppButton tone="primary" size="lg" fullWidth onClick={onOpenPoster}>
+            Pilih poster atau guidebook
+          </AppButton>
+        ) : tab !== "manual" ? (
           !extracted ? (
             <AppButton
               tone="primary"
@@ -245,6 +252,18 @@ export function AddActivitySheet({
         )
       }
     >
+      {tab === "poster" && (
+        <div className="rounded-[16px] border border-dashed border-[#B8C5D6] glass-subtle p-5 text-center flex flex-col gap-1.5">
+          <p className="text-sm font-medium text-[#131B2A]">
+            Unggah flyer, poster, atau guidebook acara
+          </p>
+          <p className="text-xs text-[#5B677D]">
+            Gambar atau PDF dibaca AI menjadi daftar tanggal penting. Kamu
+            meninjau dan memilih dulu sebelum masuk kalender.
+          </p>
+        </div>
+      )}
+
       {tab === "ai" && (
         <>
           <div>

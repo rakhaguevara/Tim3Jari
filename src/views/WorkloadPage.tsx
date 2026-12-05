@@ -335,7 +335,7 @@ export function WorkloadPage({
                 })}
               </div>
               <p className="mt-3 text-xs text-[#5B677D] leading-[1.45]">
-                Ambang: di bawah 50 Ringan · 50–74 Padat · 75 ke atas Berlebih
+                Ambang: di bawah 50 Ringan · 50–74 Padat · 75 ke atas Overload
                 (pola arsir)
               </p>
             </GlassCard>

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
+import { RegisterServiceWorker } from "@/components/RegisterServiceWorker";
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -42,6 +43,7 @@ export default function RootLayout({
   return (
     <html lang="id" className={`${plusJakarta.variable} ${plexMono.variable}`}>
       <body className="antialiased selection:bg-[#E4ECFA] selection:text-[#16347A]">
+        <RegisterServiceWorker />
         {children}
       </body>
     </html>

@@ -86,7 +86,7 @@ export function getLoadBand(skor: number): LoadBand {
 export function labelPita(pita: LoadBand): string {
   if (pita === "ringan") return "Ringan";
   if (pita === "padat") return "Padat";
-  return "Berlebih";
+  return "Overload";
 }
 
 /**
@@ -356,7 +356,7 @@ export function calculateWeeklyScore(
         tanggal: d.tanggal,
         eventIds: events.filter((e) => e.tanggal === d.tanggal).map((e) => e.id),
         judulTerkait: [formatHariSaja(d.tanggal)],
-        pesan: `${formatHariSaja(d.tanggal)} mencapai skor ${d.skor} (Berlebih).`,
+        pesan: `${formatHariSaja(d.tanggal)} mencapai skor ${d.skor} (Overload).`,
       });
     }
   }
@@ -371,7 +371,7 @@ export function calculateWeeklyScore(
       pesan:
         jumlahOverload >= 2
           ? `Minggu berstatus rawan karena ada ${jumlahOverload} hari melewati batas kapasitas.`
-          : `Minggu berstatus rawan karena ada ${maxConsec} hari berturut-turut Padat/Berlebih.`,
+          : `Minggu berstatus rawan karena ada ${maxConsec} hari berturut-turut Padat/Overload.`,
     });
   }
 
@@ -622,7 +622,7 @@ export function simulateDraft(
       kode: "HARI_OVERLOAD_BARU",
       teks: `${formatHariSaja(od.tanggal)} naik dari ${od.skorSebelum} (${labelPita(
         od.pitaSebelum
-      )}) ke ${od.skorSesudah} (Berlebih).`,
+      )}) ke ${od.skorSesudah} (Overload).`,
       angka: {
         hari: formatHariSaja(od.tanggal),
         dari: od.skorSebelum,

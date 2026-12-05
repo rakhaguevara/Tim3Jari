@@ -3,12 +3,10 @@ import type {
   EventItem,
   KrsExtractedRow,
   SemesterWeekItem,
-  SubTaskItem,
-  TaskItem,
   WeeklyReviewResult,
   WeeklyScore,
 } from "./types";
-import { getLoadBand, calculateWeeklyScore, formatJam, formatHariSaja } from "./rules";
+import { getLoadBand, formatJam, formatHariSaja } from "./rules";
 
 /**
  * Pure deterministic .ics parser (F3 — without AI).
@@ -87,108 +85,6 @@ DTEND:20261205T113000
 LOCATION:Auditorium Kahar Muzakkir
 END:VEVENT
 END:VCALENDAR`;
-
-/**
- * Deterministic rule-engine time-blocker for F10:
- * Places subtasks into empty slots on days up to the task deadline without exceeding daily capacity K.
- */
-export function autoPlaceSubTasks(
-  task: TaskItem,
-  subtasks: SubTaskItem[],
-  existingEvents: EventItem[],
-  profile: CapacityProfile,
-  weekDates: string[]
-): EventItem[] {
-  const placed: EventItem[] = [];
-  const workingEvents = [...existingEvents];
-  const candidateHours = [900, 960, 1020, 600, 780, 1140]; // 15.00, 16.00, 17.00, 10.00, 13.00, 19.00
-
-  // Prefer days before or on deadline
-  const eligibleDates = weekDates.filter((d) => d <= task.deadlineTanggal);
-  const searchDates = eligibleDates.length > 0 ? eligibleDates : weekDates;
-
-  for (let i = 0; i < subtasks.length; i++) {
-    const st = subtasks[i];
-    const durMin = Math.max(
-      60,
-      Math.round(((st.estimasiJamMin + st.estimasiJamMaks) / 2) * 60)
-    );
-
-    let chosen: EventItem | null = null;
-
-    // Sort dates by lightest daily score first
-    const evalNow = calculateWeeklyScore(weekDates, workingEvents, [], profile);
-    const rankedDates = [...searchDates].sort((a, b) => {
-      const sa = evalNow.weekly.harian.find((h) => h.tanggal === a)?.skor ?? 0;
-      const sb = evalNow.weekly.harian.find((h) => h.tanggal === b)?.skor ?? 0;
-      return sa - sb;
-    });
-
-    for (const dateStr of rankedDates) {
-      for (const startMin of candidateHours) {
-        const endMin = startMin + durMin;
-        if (endMin > 21 * 60 + 30) continue;
-
-        const dayEvs = workingEvents.filter((e) => e.tanggal === dateStr);
-        const overlaps = dayEvs.some(
-          (e) =>
-            startMin < e.selesaiMenit + profile.jedaMinMenit &&
-            e.mulaiMenit < endMin + profile.jedaMinMenit
-        );
-        if (overlaps) continue;
-
-        const candidateEv: EventItem = {
-          id: `subtask-slot-${task.id}-${i}-${Date.now()}`,
-          judul: `${task.mataKuliah}: ${st.judul}`,
-          kategori: "tugas",
-          tanggal: dateStr,
-          mulaiMenit: startMin,
-          selesaiMenit: endMin,
-          lokasi: "Slot belajar mandiri",
-          status: "draf",
-          sumber: "tugas",
-          fleksibel: true,
-        };
-
-        // Check daily capacity doesn't jump into overload if avoidable
-        const testEval = calculateWeeklyScore(
-          weekDates,
-          [...workingEvents, candidateEv],
-          [],
-          profile
-        );
-        const dayInfo = testEval.weekly.harian.find((h) => h.tanggal === dateStr);
-        if (dayInfo && dayInfo.skor < 75) {
-          chosen = candidateEv;
-          break;
-        }
-      }
-      if (chosen) break;
-    }
-
-    // Fallback if all slots tight: put on lightest day 16.00
-    if (!chosen) {
-      const fallbackDate = rankedDates[0] ?? weekDates[2];
-      chosen = {
-        id: `subtask-slot-${task.id}-${i}-${Date.now()}`,
-        judul: `${task.mataKuliah}: ${st.judul}`,
-        kategori: "tugas",
-        tanggal: fallbackDate,
-        mulaiMenit: 960,
-        selesaiMenit: 960 + durMin,
-        lokasi: "Slot belajar mandiri",
-        status: "draf",
-        sumber: "tugas",
-        fleksibel: true,
-      };
-    }
-
-    placed.push(chosen);
-    workingEvents.push(chosen);
-  }
-
-  return placed;
-}
 
 /**
  * Deterministic 16-week semester heatmap generator (F13 Peta Semester)

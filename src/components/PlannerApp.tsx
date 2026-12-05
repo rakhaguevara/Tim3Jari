@@ -9,9 +9,17 @@ import {
   TODAY_DATE,
 } from "@/lib/demo/personas";
 import { calculateWeeklyScore, simulateDraft } from "@/lib/engine/rules";
+import { weekOf } from "@/lib/engine/scheduler";
+import {
+  hariKewalahanBerturut,
+  hitungPoin,
+  type PoinHarian,
+} from "@/lib/engine/overwhelmed";
 import type {
   AlternativeSlot,
   CapacityProfile,
+  CheckIn,
+  CheckInLevel,
   EventItem,
   OrgTemplate,
   SimulationHistoryItem,
@@ -27,25 +35,36 @@ import { AddActivitySheet } from "@/components/modals/AddActivitySheet";
 import { DecisionSheet } from "@/components/modals/DecisionSheet";
 import { EventDetailSheet } from "@/components/modals/EventDetailSheet";
 import { ImportScheduleSheet } from "@/components/modals/ImportScheduleSheet";
+import {
+  ReadPosterSheet,
+  type PosterConfirmPayload,
+} from "@/components/modals/ReadPosterSheet";
+import { CheckInCard } from "@/components/calendar/CheckInCard";
+import { PrivacyNotice } from "@/components/calendar/PrivacyNotice";
 import { CalendarPage } from "@/views/CalendarPage";
 import { ProfilePage } from "@/views/ProfilePage";
 import { TasksPage } from "@/views/TasksPage";
 import { WorkloadPage } from "@/views/WorkloadPage";
 
-const INITIAL_USER = DEMO_PERSONAS[0];
-
 export function PlannerApp() {
   const [activeTab, setActiveTab] = useState<ActiveTab>("kalender");
 
+  const [personaId, setPersonaId] = useState<string>(DEMO_PERSONAS[0].id);
+  const INITIAL_USER =
+    DEMO_PERSONAS.find((p) => p.id === personaId) ?? DEMO_PERSONAS[0];
+
   const [events, setEvents] = useState<EventItem[]>(() =>
-    structuredClone(INITIAL_USER.acara)
+    structuredClone(DEMO_PERSONAS[0].acara)
   );
   const [tasks, setTasks] = useState<TaskItem[]>(() =>
-    structuredClone(INITIAL_USER.tugas)
+    structuredClone(DEMO_PERSONAS[0].tugas)
   );
   const [profile, setProfile] = useState<CapacityProfile>(() =>
-    structuredClone(INITIAL_USER.profil)
+    structuredClone(DEMO_PERSONAS[0].profil)
   );
+  const [checkIns, setCheckIns] = useState<CheckIn[]>([]);
+  const [privacyDismissed, setPrivacyDismissed] = useState(false);
+  const [posterOpen, setPosterOpen] = useState(false);
   const [orgTemplates, setOrgTemplates] = useState<OrgTemplate[]>(() =>
     structuredClone(ORG_TEMPLATES)
   );
@@ -120,10 +139,16 @@ export function PlannerApp() {
     [conflicts]
   );
 
+  // Simulasi memakai pekan yang memuat draf; draf di luar pekan demo tetap dihitung di pekannya.
+  const simDates = useMemo(() => {
+    const luar = draftEvents.find((d) => !DEMO_WEEK_DATES.includes(d.tanggal));
+    return luar ? weekOf(luar.tanggal) : DEMO_WEEK_DATES;
+  }, [draftEvents]);
+
   const baseSimulation = useMemo(() => {
     if (draftEvents.length === 0) return null;
-    return simulateDraft(events, draftEvents, tasks, profile, DEMO_WEEK_DATES);
-  }, [events, draftEvents, tasks, profile]);
+    return simulateDraft(events, draftEvents, tasks, profile, simDates);
+  }, [events, draftEvents, tasks, profile, simDates]);
 
   const displaySimulation = useMemo(() => {
     if (!baseSimulation) return null;
@@ -137,13 +162,66 @@ export function PlannerApp() {
       chosenAlt.draftEventsAdjusted,
       tasks,
       profile,
-      DEMO_WEEK_DATES
+      simDates
     );
     return {
       ...altSim,
       slotAlternatif: baseSimulation.slotAlternatif,
     };
-  }, [baseSimulation, selectedAltId, events, tasks, profile]);
+  }, [baseSimulation, selectedAltId, events, tasks, profile, simDates]);
+
+  // F17: poin overwhelmed = skor beban + check-in (skor beban tidak berubah)
+  const poinPekan: PoinHarian[] = useMemo(
+    () =>
+      weeklyScore.harian.map((h) =>
+        hitungPoin(
+          h.tanggal,
+          h.skor,
+          checkIns.find((c) => c.tanggal === h.tanggal)?.tingkat ?? null
+        )
+      ),
+    [weeklyScore, checkIns]
+  );
+  const poinHariIni =
+    poinPekan.find((p) => p.tanggal === TODAY_DATE) ?? poinPekan[0];
+  const hariKewalahan = hariKewalahanBerturut(checkIns, TODAY_DATE);
+
+  const handleCheckIn = (tingkat: CheckInLevel) => {
+    setCheckIns((prev) => [
+      ...prev.filter((c) => c.tanggal !== TODAY_DATE),
+      { tanggal: TODAY_DATE, tingkat },
+    ]);
+  };
+
+  const handleSwitchPersona = (id: string) => {
+    const p = DEMO_PERSONAS.find((x) => x.id === id);
+    if (!p) return;
+    setPersonaId(id);
+    setEvents(structuredClone(p.acara));
+    setTasks(structuredClone(p.tugas));
+    setProfile(structuredClone(p.profil));
+    setCheckIns([]);
+    setSimulationHistory([]);
+    setDraftEvents([]);
+    setDecisionOpen(false);
+    setSelectedDate(TODAY_DATE);
+    setActiveTab("kalender");
+    showToast(`Mode demo: ${p.nama}, ${p.peran}`);
+  };
+
+  const handlePosterConfirm = (payload: PosterConfirmPayload) => {
+    if (payload.tugas.length > 0) {
+      setTasks((prev) => [...payload.tugas, ...prev]);
+    }
+    if (payload.acara.length > 0) {
+      handleStartEvaluation(payload.acara);
+    } else {
+      setActiveTab("tugas");
+    }
+    showToast(
+      `${payload.tugas.length + payload.acara.length} tanggal dari ${payload.namaAcara} dimasukkan`
+    );
+  };
 
   const handleOpenAdd = (
     sentence?: string,
@@ -187,8 +265,10 @@ export function PlannerApp() {
     eventsToSave: EventItem[],
     usedAlternative: boolean
   ) => {
+    const sudahAda = new Set(events.map((e) => e.id));
     const activated = eventsToSave.map((e) => ({
       ...e,
+      id: sudahAda.has(e.id) ? `${e.id}-${Date.now()}` : e.id,
       status: "aktif" as const,
       terlaksana: true,
     }));
@@ -319,10 +399,15 @@ export function PlannerApp() {
 
   const handleCheckSubtaskSlots = (
     task: TaskItem,
-    placedDrafts: EventItem[]
+    placedDrafts: EventItem[],
+    muatSemua: boolean
   ) => {
-    handleStartEvaluation(placedDrafts, task.id);
-    showToast(`${placedDrafts.length} slot sub-tugas disiapkan di ruang kosong`);
+    handleStartEvaluation(placedDrafts, muatSemua ? task.id : undefined);
+    showToast(
+      muatSemua
+        ? `${placedDrafts.length} slot kerja disusun mundur dari tenggat`
+        : `${placedDrafts.length} slot muat, sebagian langkah belum mendapat tempat`
+    );
   };
 
   const handleTaskReminderAction = (
@@ -397,6 +482,21 @@ export function PlannerApp() {
         />
 
         <main className="flex-1 w-full max-w-[740px] lg:max-w-[1240px] mx-auto pt-5 lg:pt-7">
+          {activeTab === "kalender" && (
+            <div className="flex flex-col gap-4 px-4 sm:px-6 lg:px-8 mb-5">
+              {!privacyDismissed && (
+                <PrivacyNotice onDismiss={() => setPrivacyDismissed(true)} />
+              )}
+              <CheckInCard
+                hariIni={poinHariIni}
+                pekan={poinPekan}
+                hariKewalahan={hariKewalahan}
+                onCheckIn={handleCheckIn}
+                onKurangiBeban={() => setActiveTab("tugas")}
+              />
+            </div>
+          )}
+
           {activeTab === "kalender" && (
             <CalendarPage
               userName={INITIAL_USER.nama}
@@ -483,6 +583,7 @@ export function PlannerApp() {
               onTaskReminderAction={handleTaskReminderAction}
               onScheduleTaskSlot={handleScheduleTaskSlot}
               onSimulateSubtaskSlots={handleCheckSubtaskSlots}
+              onOpenPoster={() => setPosterOpen(true)}
             />
           )}
 
@@ -497,9 +598,13 @@ export function PlannerApp() {
               onDisconnectGoogle={handleDisconnectGoogle}
               onToggleGoogleExport={() => setGoogleAutoExport((v) => !v)}
               onOpenImportSheet={() => setImportSheetOpen(true)}
+              personas={DEMO_PERSONAS}
+              activePersonaId={personaId}
+              onSwitchPersona={handleSwitchPersona}
               onClearAllData={() => {
                 setEvents([]);
                 setTasks([]);
+                setCheckIns([]);
                 setSimulationHistory([]);
                 showToast("Semua data jadwal telah dihapus");
               }}
@@ -525,6 +630,10 @@ export function PlannerApp() {
         initialTab={addInitialTab}
         isOffline={isOffline}
         onSimulateDrafts={(drafts) => handleStartEvaluation(drafts)}
+        onOpenPoster={() => {
+          setAddSheetOpen(false);
+          setPosterOpen(true);
+        }}
       />
 
       <ImportScheduleSheet
@@ -533,6 +642,13 @@ export function PlannerApp() {
         weekDates={DEMO_WEEK_DATES}
         isOffline={isOffline}
         onConfirmImport={handleConfirmImport}
+      />
+
+      <ReadPosterSheet
+        open={posterOpen}
+        onClose={() => setPosterOpen(false)}
+        isOffline={isOffline}
+        onConfirm={handlePosterConfirm}
       />
 
       <DecisionSheet

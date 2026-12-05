@@ -62,6 +62,9 @@ export interface TaskItem {
   selesai: boolean;
   subtugas?: SubTaskItem[];
   pengingatStatus?: "aktif" | "ditunda" | "diabaikan";
+  /** tugas: pekerjaan biasa; tenggat: dari dokumen, butuh slot kerja; milestone: penanda tanggal tanpa pekerjaan */
+  jenis?: "tugas" | "tenggat" | "milestone";
+  dokumenId?: string;
 }
 
 export interface CapacityProfile {
@@ -259,4 +262,52 @@ export interface WeeklyReviewResult {
   usulanKapasitas: number | null;
   alasanKalibrasi: string;
   ringkasanAI: string;
+}
+
+export type CheckInLevel = "lega" | "lumayan_penuh" | "kewalahan";
+
+export interface CheckIn {
+  tanggal: string; // YYYY-MM-DD, satu per hari
+  tingkat: CheckInLevel;
+}
+
+export type PosterDateKind =
+  | "pendaftaran"
+  | "pengumpulan"
+  | "pengumuman"
+  | "final"
+  | "lainnya";
+
+/** Satu tanggal penting hasil F16 (sebelum dan sesudah ditinjau pengguna) */
+export interface PosterDate {
+  id: string;
+  jenis: PosterDateKind;
+  label: string;
+  tanggal: string | null; // YYYY-MM-DD
+  tanggalSelesai: string | null;
+  jam: string | null; // HH:MM
+  keyakinan: number; // 0..1
+  sumber: string; // halaman atau bagian poster
+  tahunTidakDisebut: boolean;
+  masalah: string[]; // alasan tanggal tidak bisa dipilih sebelum diperbaiki
+  peringatan: string[];
+}
+
+export interface PosterExtraction {
+  namaAcara: string;
+  penyelenggara: string;
+  tanggalPenting: PosterDate[];
+}
+
+export type PosterRole = "tenggat" | "milestone" | "acara";
+
+/** Hasil penyusunan jadwal F10 */
+export interface PlanResult {
+  blok: EventItem[];
+  menitDibutuhkan: number;
+  menitTertempatkan: number;
+  menitKurang: number;
+  langkahBelumMuat: Array<{ langkahId: string; judul: string; menitKurang: number }>;
+  muat: boolean;
+  saran: string[];
 }

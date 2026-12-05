@@ -9,7 +9,7 @@ import {
   ShieldCheck,
   Trash2,
 } from "lucide-react";
-import type { CapacityProfile } from "@/lib/engine/types";
+import type { CapacityProfile, DemoPersona } from "@/lib/engine/types";
 import { AppButton, GlassCard, SwitchToggle } from "@/ui";
 
 interface ProfilePageProps {
@@ -23,6 +23,9 @@ interface ProfilePageProps {
   onToggleGoogleExport: () => void;
   onOpenImportSheet: () => void;
   onClearAllData: () => void;
+  personas: DemoPersona[];
+  activePersonaId: string;
+  onSwitchPersona: (id: string) => void;
 }
 
 export function ProfilePage({
@@ -36,6 +39,9 @@ export function ProfilePage({
   onToggleGoogleExport,
   onOpenImportSheet,
   onClearAllData,
+  personas,
+  activePersonaId,
+  onSwitchPersona,
 }: ProfilePageProps) {
   const [confirmClear, setConfirmClear] = useState(false);
 
@@ -59,6 +65,42 @@ export function ProfilePage({
           Mengubah batas harian langsung memperbarui skor beban di seluruh layar
         </p>
       </header>
+
+      <GlassCard className="flex flex-col gap-3">
+        <div>
+          <h2 className="text-[15px] font-semibold text-[#131B2A]">Mode demo</h2>
+          <p className="text-xs text-[#5B677D] mt-0.5">
+            Tanpa login. Pilih persona untuk memuat data contohnya; perubahan di
+            sesi sebelumnya dikembalikan.
+          </p>
+        </div>
+        <div role="radiogroup" aria-label="Persona demo" className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          {personas.map((p) => {
+            const aktif = p.id === activePersonaId;
+            return (
+              <button
+                key={p.id}
+                type="button"
+                role="radio"
+                aria-checked={aktif}
+                onClick={() => onSwitchPersona(p.id)}
+                className={`text-left rounded-[14px] border px-3.5 py-3 transition-colors ${
+                  aktif
+                    ? "bg-[#DCE7FC] border-[#2457D6]"
+                    : "bg-white/85 border-[rgba(19,27,42,0.12)] hover:bg-white"
+                }`}
+              >
+                <p className="text-sm font-semibold text-[#131B2A]">
+                  {p.nama} · {p.peran}
+                </p>
+                <p className="text-xs text-[#445066] mt-0.5 leading-[1.45]">
+                  {p.ringkasan}
+                </p>
+              </button>
+            );
+          })}
+        </div>
+      </GlassCard>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
         {/* Left Column: Capacity Stepper Controls */}

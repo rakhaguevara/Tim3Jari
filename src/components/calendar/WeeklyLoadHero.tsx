@@ -88,7 +88,7 @@ export function WeeklyLoadHero({
                   {weeklyScore.maksimum}
                 </span>
               </span>
-              <span>Padat 50 · Berlebih 75</span>
+              <span>Padat 50 · Overload 75</span>
             </div>
           </div>
         </div>
